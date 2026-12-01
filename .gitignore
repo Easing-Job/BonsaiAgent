@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+server_stdout.log
+server_stderr.log
+
+context-dirs.json
+workspace/

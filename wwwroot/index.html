@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bonsai Agent</title>
+  <link rel="stylesheet" href="/app.css?v=services1">
+  <script src="/terminal.js?v=services1" defer></script>
+  <script src="/app.js?v=services1" defer></script>
+</head>
+<body>
+  <button class="backdrop" id="backdrop" type="button" aria-label="Fechar painel" hidden></button>
+  <div class="workspace">
+    <aside class="rail" id="history-panel" aria-labelledby="history-label">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <div><strong>Bonsai Agent</strong><span>Agente local</span></div>
+        <button class="drawer-close" type="button" data-close-panel aria-label="Fechar histórico"><span aria-hidden="true">×</span></button>
+      </div>
+      <div class="rail-actions">
+        <button class="new-button" type="button" id="new-conversation"><span aria-hidden="true">+</span> Nova conversa</button>
+        <button class="terminal-button" type="button" id="open-terminal"><span class="terminal-glyph" aria-hidden="true">›_</span> Terminal</button>
+        <button class="terminal-button" type="button" id="open-services"><span class="settings-glyph" aria-hidden="true">⚙</span> Serviços</button>
+      </div>
+      <section class="context-dirs" aria-labelledby="context-label">
+        <h2 id="context-label">Diretórios permitidos</h2>
+        <form class="context-form" id="context-form">
+          <label class="sr-only" for="context-path">Adicionar diretório permitido</label>
+          <input id="context-path" type="text" placeholder="Ex: C:\GitHub\meu-projeto" autocomplete="off">
+          <button type="submit" title="Adicionar diretório">+</button>
+        </form>
+        <p class="context-error" id="context-error" role="alert" hidden></p>
+        <ul class="context-list" id="context-list"></ul>
+      </section>
+      <section class="history">
+        <h2 id="history-label">Histórico</h2>
+        <label class="sr-only" for="history-search">Buscar conversas</label>
+        <div class="search-field">
+          <span class="search-icon" aria-hidden="true"></span>
+          <input id="history-search" type="search" placeholder="Buscar conversas" autocomplete="off">
+        </div>
+        <nav id="history-list" aria-label="Conversas anteriores"><p class="rail-hint">Carregando histórico…</p></nav>
+        <button class="more-button rail-more" type="button" id="more-history" hidden>Carregar mais conversas</button>
+      </section>
+      <div class="rail-footer">
+        <span class="machine-icon" aria-hidden="true"></span>
+        <div><strong>Bonsai 2.5</strong><span>Inferência local</span></div>
+      </div>
+    </aside>
+
+    <main class="chat" id="chat-screen" aria-labelledby="conversation-heading">
+      <header class="chat-header">
+        <button class="panel-button history-toggle" type="button" data-panel-toggle="history" aria-controls="history-panel" aria-expanded="false">Histórico</button>
+        <div class="chat-heading">
+          <span class="conversation-label">Conversa</span>
+          <h1 id="conversation-heading">Nova conversa</h1>
+        </div>
+        <span class="mode-chip" id="workspace-mode" hidden></span>
+        <button class="panel-button progress-toggle" type="button" data-panel-toggle="progress" aria-controls="progress-panel" aria-expanded="false">Progresso</button>
+      </header>
+      <section class="transcript" id="transcript" aria-label="Mensagens">
+        <div class="message-column" id="message-column"></div>
+        <div class="welcome" id="welcome">
+          <span class="brand-mark welcome-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <h2>O que vamos construir?</h2>
+          <p>Adicione os diretórios permitidos na barra lateral e descreva o objetivo. O agente atua somente dentro das pastas autorizadas.</p>
+          <div class="suggestions">
+            <button type="button" data-suggestion="Mapeie a estrutura dos diretórios permitidos (de forma paginada) e indique os arquivos principais."><span class="prompt-icon code-icon" aria-hidden="true">{ }</span><span>Mapear o projeto</span></button>
+            <button type="button" data-suggestion="Acesse https://example.com e faça um resumo objetivo do conteúdo da página."><span class="prompt-icon research-icon" aria-hidden="true">≡</span><span>Pesquisar na web</span></button>
+          </div>
+        </div>
+      </section>
+      <div class="composer-wrap">
+        <div class="composer-column">
+          <p class="composer-notice" id="composer-notice" role="status" hidden></p>
+          <form class="composer" id="composer">
+            <label class="sr-only" for="objective">Objetivo da conversa</label>
+            <textarea id="objective" maxlength="4000" rows="2" placeholder="Descreva o que o agente deve fazer…" required></textarea>
+            <div class="composer-actions">
+              <small id="keyboard-hint">Enter para enviar · Shift + Enter para nova linha</small>
+              <button class="send-button" id="send" type="submit" disabled>Enviar objetivo</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+
+    <main class="services-screen" id="services-screen" aria-labelledby="services-title" hidden>
+      <header class="chat-header">
+        <button class="panel-button history-toggle" type="button" data-panel-toggle="history" aria-controls="history-panel" aria-expanded="false">Histórico</button>
+        <div class="chat-heading">
+          <span class="conversation-label">Configuração local</span>
+          <h1 id="services-title" tabindex="-1">Serviços</h1>
+        </div>
+        <button class="secondary-button" id="back-from-services" type="button">Voltar à conversa</button>
+      </header>
+      <form class="services-content" id="services-form">
+        <p class="services-notice" id="services-notice" role="status" hidden></p>
+
+        <section class="service-card" data-service-card="llama">
+          <header class="service-card-header">
+            <div>
+              <span class="service-status" id="llama-status"><i aria-hidden="true"></i><strong>Verificando…</strong></span>
+              <h2>llama-server</h2>
+              <p id="llama-detail">Servidor de inferência compatível com OpenAI.</p>
+            </div>
+            <span class="service-owner" id="llama-owner"></span>
+          </header>
+          <div class="service-grid">
+            <label>URL do serviço<input id="llama-url" type="url" required></label>
+            <label>Nome do modelo<input id="llama-model" type="text" required></label>
+            <label class="wide-field">Script PowerShell<input id="llama-launcher" type="text" required></label>
+            <label class="wide-field">Argumentos adicionais<textarea id="llama-arguments" rows="2" placeholder="Um argumento por linha"></textarea></label>
+          </div>
+          <div class="service-actions">
+            <button type="button" data-service-action="test" data-service="llama">Testar</button>
+            <button type="button" data-service-action="start" data-service="llama">Iniciar</button>
+            <button type="button" data-service-action="stop" data-service="llama">Parar</button>
+            <button type="button" data-service-action="restart" data-service="llama">Reiniciar</button>
+          </div>
+        </section>
+
+        <section class="service-card" data-service-card="camofox">
+          <header class="service-card-header">
+            <div>
+              <span class="service-status" id="camofox-status"><i aria-hidden="true"></i><strong>Verificando…</strong></span>
+              <h2>CamoFox</h2>
+              <p id="camofox-detail">Navegador anti-detecção para pesquisa e interação.</p>
+            </div>
+            <span class="service-owner" id="camofox-owner"></span>
+          </header>
+          <div class="service-grid">
+            <label>URL do serviço<input id="camofox-url" type="url" required></label>
+            <label>Diretório do projeto<input id="camofox-directory" type="text" required></label>
+            <label>UserId<input id="camofox-user" type="text" required></label>
+            <label>SessionKey<input id="camofox-session" type="text" required></label>
+            <label class="wide-field">Chave de acesso
+              <input id="camofox-key" type="password" autocomplete="new-password" placeholder="Deixe vazio para manter a chave atual">
+            </label>
+            <label class="check-field"><input id="camofox-clear-key" type="checkbox"> Remover chave salva</label>
+          </div>
+          <div class="service-actions">
+            <button type="button" data-service-action="test" data-service="camofox">Testar</button>
+            <button type="button" data-service-action="start" data-service="camofox">Iniciar</button>
+            <button type="button" data-service-action="stop" data-service="camofox">Parar</button>
+            <button type="button" data-service-action="restart" data-service="camofox">Reiniciar</button>
+          </div>
+        </section>
+
+        <div class="services-save">
+          <p>Salvar não reinicia os serviços. Use os controles acima quando necessário.</p>
+          <button class="send-button" id="save-services" type="submit">Salvar configurações</button>
+        </div>
+      </form>
+    </main>
+
+    <main class="terminal-screen" id="terminal-screen" aria-labelledby="terminal-title" hidden>
+      <header class="chat-header">
+        <button class="panel-button history-toggle" type="button" data-panel-toggle="history" aria-controls="history-panel" aria-expanded="false">Histórico</button>
+        <div class="chat-heading"><h1 id="terminal-title" tabindex="-1">Terminal</h1></div>
+        <button class="secondary-button" id="back-to-chat" type="button">Voltar à conversa</button>
+      </header>
+      <div class="terminal-frame">
+        <div class="terminal-toolbar">
+          <div role="tablist" aria-label="Origem dos logs" class="terminal-tabs">
+            <button type="button" role="tab" id="terminal-bonsai" data-log-source="bonsai" aria-controls="terminal-log" aria-selected="true">Bonsai</button>
+            <button type="button" role="tab" id="terminal-agente" data-log-source="agente" aria-controls="terminal-log" aria-selected="false" tabindex="-1">Agente</button>
+            <button type="button" role="tab" id="terminal-camofox" data-log-source="camofox" aria-controls="terminal-log" aria-selected="false" tabindex="-1">CamoFox</button>
+          </div>
+          <button class="terminal-retry" type="button" id="terminal-retry" hidden>Reconectar</button>
+        </div>
+        <section class="terminal-log" id="terminal-log" role="tabpanel" aria-labelledby="terminal-bonsai">
+          <p class="terminal-status" id="terminal-status" role="status"></p>
+          <pre class="terminal-output" id="terminal-output" tabindex="0" aria-label="Linhas recentes do log"></pre>
+        </section>
+      </div>
+    </main>
+
+    <aside class="progress-panel" id="progress-panel" aria-labelledby="progress-title">
+      <header class="progress-header">
+        <span class="plan-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+        <div><h2 id="progress-title">Progresso</h2><p>Etapas do objetivo</p></div>
+        <button class="drawer-close" type="button" data-close-panel aria-label="Fechar progresso"><span aria-hidden="true">×</span></button>
+      </header>
+      <div class="progress-body" id="progress-body"></div>
+      <span class="sr-only" role="status" id="progress-announcement"></span>
+    </aside>
+  </div>
+
+  <template id="empty-plan">
+    <div class="plan-summary empty-summary">
+      <p class="plan-label">Aguardando objetivo</p>
+      <progress max="1" value="0" aria-label="Progresso das etapas"></progress>
+    </div>
+    <ol class="steps empty-steps">
+      <li class="step pending"><span class="step-icon" aria-hidden="true"></span><div><strong>Planejar o objetivo</strong></div></li>
+      <li class="step pending"><span class="step-icon" aria-hidden="true"></span><div><strong>Executar as tarefas</strong></div></li>
+      <li class="step pending"><span class="step-icon" aria-hidden="true"></span><div><strong>Registrar os resultados</strong></div></li>
+    </ol>
+  </template>
+</body>
+</html>
