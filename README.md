@@ -1,5 +1,7 @@
 # Bonsai Agent
 
+Versão atual: **1.0.0**. O histórico fica em [CHANGELOG.md](CHANGELOG.md).
+
 Agente local de desenvolvimento e pesquisa. A interface web conversa com um modelo Bonsai servido pelo `llama-server`, executa ferramentas só dentro dos diretórios autorizados e, quando precisa da web, controla o navegador [CamoFox](README-browser.md) por HTTP.
 
 A aplicação escuta em `http://127.0.0.1:5085`.
